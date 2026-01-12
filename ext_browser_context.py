@@ -1,31 +1,14 @@
 import os
 import logging
 import threading
-from typing import Optional, List
+from typing import Optional, List, TYPE_CHECKING
 from playwright.sync_api import Playwright, BrowserType, Browser, BrowserContext, Page
 from ext_playwright import ExtPlaywrightOption, get_free_port, connect_over_cdp
 
+if TYPE_CHECKING:
+    from ext_page import ExtPage as ExtPageType
+
 logger = logging.getLogger(__name__)
-
-
-class ExtPage:
-    """扩展页面类"""
-    def __init__(self, page: Page, ext_bc: 'ExtBrowserContext', locked: bool = False):
-        self.page = page
-        self.ext_bc = ext_bc
-        self.locked = locked
-        self.suspended = False
-
-    @property
-    def is_closed(self) -> bool:
-        return self.page.is_closed()
-
-    def close(self):
-        self.page.close()
-
-    def __getattr__(self, name):
-        """代理到 Playwright Page"""
-        return getattr(self.page, name)
 
 
 class ExtBrowserContext:
@@ -46,6 +29,7 @@ class ExtBrowserContext:
         self._lock = threading.Lock()
 
         # 初始化已有页面
+        from ext_page import ExtPage
         for page in browser_context.pages:
             self.ext_pages.append(ExtPage(page, self, locked=False))
 
@@ -210,7 +194,7 @@ class ExtBrowserContext:
             self.browser.close()
         self.pw.stop()
 
-    def get_or_new_ext_page(self) -> ExtPage:
+    def get_or_new_ext_page(self) -> 'ExtPageType':
         """获取或创建新的扩展页面
 
         Returns:
@@ -238,7 +222,7 @@ class ExtBrowserContext:
         # 创建新页面
         return self.new_ext_page()
 
-    def new_ext_page(self) -> ExtPage:
+    def new_ext_page(self) -> 'ExtPageType':
         """创建新的扩展页面
 
         Returns:
@@ -247,7 +231,7 @@ class ExtBrowserContext:
         page = self.browser_context.new_page()
         return self.build_ext_page(page)
 
-    def build_ext_page(self, page: Page) -> ExtPage:
+    def build_ext_page(self, page: Page) -> 'ExtPage':
         """构建扩展页面
 
         Args:
@@ -256,6 +240,7 @@ class ExtBrowserContext:
         Returns:
             ExtPage 实例
         """
+        from ext_page import ExtPage
         ext_page = ExtPage(page, self, locked=True)
         self.ext_pages.append(ext_page)
         return ext_page

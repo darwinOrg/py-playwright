@@ -3,6 +3,7 @@ import time
 import logging
 from typing import Optional, Callable
 from playwright.sync_api import Page, Locator, Response
+from playwright_stealth.stealth import Stealth
 from ext_browser_context import ExtBrowserContext
 from ext_locator import ExtLocator
 
@@ -19,6 +20,16 @@ class ExtPage:
         self.ext_bc = ext_bc
         self.locked = locked
         self.suspended = False
+        self._stealth = None
+        self.stealth_enabled = False
+
+    def enable_stealth(self):
+        """启用 stealth 模式"""
+        if not self.stealth_enabled:
+            self._stealth = Stealth()
+            self._stealth.apply_stealth_sync(self.page)
+            self.stealth_enabled = True
+            logger.info("Stealth 模式已启用")
 
     @property
     def is_closed(self) -> bool:

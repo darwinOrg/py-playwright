@@ -2,3 +2,4 @@ playwright
 pytest
 websocket-client
 requests
+playwright-stealth

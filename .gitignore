@@ -34,3 +34,4 @@ idea/
 *.swo
 *~
 .DS_Store
+*.png
