@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-playwright"
+version = "0.1.0"
+description = "Python Playwright Extensions"
+requires-python = ">=3.8"
+dependencies = [
+    "playwright>=1.48.0",
+    "requests>=2.31.0",
+    "websocket-client>=1.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.3",
+]
